@@ -15,10 +15,42 @@ export default function Navbar({ onOpenEnroll, onSelectCourse }) {
   const location = useLocation();
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 15);
+    let ticking = false;
+    const updateScroll = () => {
+      const scrollY = window.lenis ? window.lenis.scroll : window.scrollY;
+      setScrolled(scrollY > 20);
+      ticking = false;
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(updateScroll);
+        ticking = true;
+      }
+    };
+
     window.addEventListener('scroll', onScroll, { passive: true });
+
+    if (window.lenis) {
+      window.lenis.on('scroll', onScroll);
+    } else {
+      const interval = setInterval(() => {
+        if (window.lenis) {
+          window.lenis.on('scroll', onScroll);
+          clearInterval(interval);
+        }
+      }, 100);
+      setTimeout(() => clearInterval(interval), 3000);
+    }
+
     onScroll();
-    return () => window.removeEventListener('scroll', onScroll);
+
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (window.lenis) {
+        window.lenis.off('scroll', onScroll);
+      }
+    };
   }, []);
 
   // Close mobile drawer on route change
@@ -97,29 +129,41 @@ export default function Navbar({ onOpenEnroll, onSelectCourse }) {
     }, 150);
   };
 
+  const isPill = scrolled && !mobileOpen;
+
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 glass-header ${
-          scrolled ? 'shadow-sm py-2.5' : 'py-3.5'
+        className={`fixed z-50 left-0 right-0 mx-auto transition-all duration-300 ease-in-out ${
+          mobileOpen
+            ? 'top-0 w-full rounded-none bg-white py-2.5 border-b border-[#E2EBE5] shadow-md'
+            : isPill
+            ? 'top-3 sm:top-4 w-[calc(100%-1.5rem)] sm:w-[calc(100%-2.5rem)] lg:w-[calc(100%-3.5rem)] max-w-[1360px] rounded-full bg-white/95 backdrop-blur-md border border-[#E2EBE5] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.1),0_4px_12px_-2px_rgba(0,0,0,0.05)]'
+            : 'top-0 w-full rounded-none bg-white/95 backdrop-blur-md border border-transparent border-b-[#E2EBE5] shadow-none'
         }`}
       >
-        <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-3">
+        <div
+          className={`w-full mx-auto flex items-center justify-between transition-all duration-300 ease-in-out ${
+            isPill
+              ? 'px-4 sm:px-6 lg:px-7 py-2 sm:py-2.5 gap-2 sm:gap-4'
+              : 'max-w-[1440px] px-4 xs:px-5 sm:px-8 lg:px-12 xl:px-16 py-2.5 sm:py-3 gap-2 sm:gap-3'
+          }`}
+        >
 
           {/* Logo with official Dark Teal + Lime theme */}
-          <div className="shrink-0 max-w-[210px] sm:max-w-none">
+          <div className="shrink-0 max-w-[160px] xs:max-w-[210px] sm:max-w-none">
             <Logo size="md" href="/" />
           </div>
 
           {/* Desktop Nav */}
-          <nav className="hidden lg:flex items-center gap-5 xl:gap-7" aria-label="Main Navigation">
+          <nav className="hidden lg:flex items-center gap-3.5 xl:gap-5" aria-label="Main Navigation">
             {navLinks.map((link) => (
               <NavLink
                 key={link.path}
                 to={link.path}
                 className={({ isActive }) =>
-                  `relative py-1.5 text-sm font-semibold no-underline transition-colors group ${
-                    isActive ? 'text-[#003831] font-bold' : 'text-slate-700 hover:text-lime-700'
+                  `relative py-1 text-[13px] tracking-normal no-underline transition-colors group ${
+                    isActive ? 'text-[#003831] font-semibold' : 'text-slate-600 hover:text-[#003831] font-medium'
                   }`
                 }
               >
@@ -127,7 +171,7 @@ export default function Navbar({ onOpenEnroll, onSelectCourse }) {
                   <>
                     <span>{link.label}</span>
                     <span
-                      className={`absolute -bottom-1 left-0 h-[2.5px] rounded-full bg-lime-500 transition-all duration-300 ${
+                      className={`absolute -bottom-1 left-0 h-[2px] rounded-full bg-[#84CC16] transition-all duration-300 ${
                         isActive ? 'w-full' : 'w-0 group-hover:w-full'
                       }`}
                     />
@@ -138,9 +182,9 @@ export default function Navbar({ onOpenEnroll, onSelectCourse }) {
           </nav>
 
           {/* Desktop Right: Search + Enroll */}
-          <div className="hidden lg:flex items-center gap-3 shrink-0">
+          <div className="hidden lg:flex items-center gap-2.5 shrink-0">
             <div ref={searchRef} className="relative">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+              <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
               <form onSubmit={handleSearchSubmit}>
                 <input
                   type="search"
@@ -149,7 +193,9 @@ export default function Navbar({ onOpenEnroll, onSelectCourse }) {
                   value={searchQuery}
                   onFocus={() => setShowDrop(true)}
                   onChange={(e) => { setSearchQuery(e.target.value); setShowDrop(true); }}
-                  className="w-40 xl:w-52 rounded-full py-2 pl-9 pr-7 text-xs bg-[#F4F9F6] border border-[#DCEBE2] text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-lime-500/40"
+                  className={`w-32 xl:w-48 h-9 pl-8 pr-7 text-[12px] bg-[#F4F9F6] border border-[#E2EBE5] text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#84CC16] focus:ring-1 focus:ring-[#84CC16]/30 transition-all duration-300 ${
+                    isPill ? 'rounded-full' : 'rounded-lg'
+                  }`}
                 />
               </form>
               {searchQuery && (
@@ -164,7 +210,7 @@ export default function Navbar({ onOpenEnroll, onSelectCourse }) {
               )}
 
               {showDrop && searchQuery.trim().length > 0 && (
-                <div className="absolute top-full mt-2 left-0 min-w-[300px] bg-white border border-[#DCEBE2] rounded-2xl shadow-xl overflow-hidden z-50 animate-scale-in">
+                <div className="absolute top-full mt-2 right-0 min-w-[280px] sm:min-w-[320px] bg-white border border-[#E2EBE5] rounded-2xl shadow-xl overflow-hidden z-50 animate-scale-in">
                   <div className="px-3.5 py-2.5 border-b border-slate-100 text-[11px] font-bold uppercase tracking-wider text-slate-500 flex justify-between">
                     <span>Matching Courses</span>
                     <span className="text-lime-600">{liveResults.length} found</span>
@@ -197,16 +243,16 @@ export default function Navbar({ onOpenEnroll, onSelectCourse }) {
               )}
             </div>
 
-            {/* Enroll Now with Logo Theme & Click Animation */}
+            {/* Enroll Now Button */}
             <button
               type="button"
               onClick={handleEnrollClick}
-              className={`btn-primary text-sm font-extrabold px-5 py-2.5 whitespace-nowrap cursor-pointer btn-interactive shadow-sm ${
-                isEnrolling ? 'scale-95' : ''
-              }`}
+              className={`inline-flex items-center justify-center gap-1.5 h-9 text-xs font-bold bg-[#84CC16] hover:bg-[#92dc1d] active:bg-[#78ba14] text-[#003831] shadow-xs hover:shadow-sm transition-all duration-300 whitespace-nowrap cursor-pointer select-none border border-[#72b513]/30 active:scale-95 ${
+                isPill ? 'rounded-full px-4 sm:px-5' : 'rounded-lg px-3.5'
+              } ${isEnrolling ? 'scale-95' : ''}`}
             >
               <span>Enroll Now</span>
-              <ArrowRight size={15} />
+              <ArrowRight size={13} className="stroke-[2.5]" />
             </button>
           </div>
 
@@ -215,7 +261,9 @@ export default function Navbar({ onOpenEnroll, onSelectCourse }) {
             <button
               type="button"
               onClick={handleEnrollClick}
-              className="px-3 py-1.5 text-xs font-black rounded-lg bg-lime-400 text-[#003831] shadow-xs active:scale-95 transition-transform cursor-pointer"
+              className={`px-3 py-1 text-xs font-bold bg-[#84CC16] text-[#003831] shadow-xs active:scale-95 transition-all duration-300 cursor-pointer ${
+                isPill ? 'h-8 sm:h-9 rounded-full min-w-[68px]' : 'h-10 sm:h-11 rounded-lg min-w-[72px]'
+              }`}
             >
               Enroll
             </button>
@@ -225,20 +273,22 @@ export default function Navbar({ onOpenEnroll, onSelectCourse }) {
               onClick={() => setMobileOpen((p) => !p)}
               aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={mobileOpen}
-              className={`w-9.5 h-9.5 flex items-center justify-center rounded-xl border transition-all cursor-pointer ${
+              className={`flex items-center justify-center border transition-all duration-300 cursor-pointer ${
+                isPill ? 'w-8 h-8 sm:w-9 sm:h-9 rounded-full' : 'w-10 h-10 sm:w-11 sm:h-11 rounded-lg'
+              } ${
                 mobileOpen
-                  ? 'bg-lime-400 text-[#003831] border-lime-500'
-                  : 'bg-[#EEF8F2] border-[#D0E8DC] text-slate-800'
+                  ? 'bg-[#84CC16] text-[#003831] border-lime-500'
+                  : 'bg-[#F4F9F6] border-[#E2EBE5] text-slate-800'
               } active:scale-90`}
             >
-              {mobileOpen ? <X size={20} className="animate-scale-in" /> : <Menu size={20} />}
+              {mobileOpen ? <X size={17} className="animate-scale-in" /> : <Menu size={17} />}
             </button>
           </div>
         </div>
 
-        {/* Mobile Full-Width Drawer with Backdrop Overlay & Zero Overlap */}
+        {/* Mobile Full-Width Drawer with Solid 100% Opaque Background */}
         {mobileOpen && (
-          <div className="lg:hidden absolute top-full left-0 right-0 z-50 bg-white/98 backdrop-blur-xl border-b border-[#DDE9E4] px-5 py-6 shadow-2xl max-h-[calc(100vh-70px)] overflow-y-auto animate-drawer">
+          <div className="lg:hidden absolute top-full left-0 right-0 z-50 bg-white border-b border-[#E2EBE5] px-4 sm:px-5 py-4 sm:py-5 shadow-2xl max-h-[calc(100dvh-60px)] overflow-y-auto animate-drawer overscroll-contain">
             <form onSubmit={handleSearchSubmit} className="mb-4">
               <div className="relative">
                 <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
@@ -247,22 +297,22 @@ export default function Navbar({ onOpenEnroll, onSelectCourse }) {
                   placeholder="Search 50+ courses..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full rounded-xl py-2.5 pl-10 pr-3 text-sm bg-[#F0F8F3] border border-[#D0E8DC] text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-lime-500/40"
+                  className="w-full rounded-xl py-2.5 pl-10 pr-3 text-base sm:text-sm bg-[#F4F9F6] border border-[#E2EBE5] text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-lime-500/40"
                 />
               </div>
             </form>
 
-            <div className="flex flex-col space-y-1.5 mb-5">
+            <div className="flex flex-col space-y-1 mb-5">
               {navLinks.map((link) => (
                 <NavLink
                   key={link.path}
                   to={link.path}
                   onClick={() => setMobileOpen(false)}
                   className={({ isActive }) =>
-                    `px-3.5 py-3 rounded-xl text-base font-semibold transition-colors flex items-center justify-between ${
+                    `px-4 py-3 rounded-xl text-[15px] font-semibold transition-all flex items-center justify-between ${
                       isActive
-                        ? 'bg-lime-50 text-[#003831] border border-lime-300 font-bold'
-                        : 'text-slate-800 hover:bg-slate-50'
+                        ? 'bg-[#EBF7EE] text-[#003831] border border-[#BDE8CA] font-bold shadow-xs'
+                        : 'text-slate-800 hover:bg-[#F4F9F6] hover:text-[#003831] bg-white border border-transparent'
                     }`
                   }
                 >
@@ -292,7 +342,7 @@ export default function Navbar({ onOpenEnroll, onSelectCourse }) {
       {/* Backdrop overlay on phone view */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-slate-950/40 backdrop-blur-xs lg:hidden animate-fade-in"
+          className="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-sm lg:hidden animate-fade-in"
           onClick={() => setMobileOpen(false)}
           aria-hidden="true"
         />

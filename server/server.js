@@ -18,6 +18,7 @@ const courseRoutes = require('./routes/courseRoutes');
 const portfolioRoutes = require('./routes/portfolioRoutes');
 const blogRoutes = require('./routes/blogRoutes');
 const enquiryRoutes = require('./routes/enquiryRoutes');
+const chatbotRoutes = require('./routes/chatbotRoutes');
 
 const app = express();
 
@@ -64,8 +65,8 @@ const corsOptions = {
 
 app.use(cors(corsOptions));
 
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: '25mb' }));
+app.use(express.urlencoded({ extended: true, limit: '25mb' }));
 
 // Health Check API - root, /health, /api, and /api/health
 const sendHealthCheck = (req, res) => {
@@ -96,6 +97,7 @@ app.all('/', sendHealthCheck);
 app.all('/health', sendHealthCheck);
 app.all('/api', sendHealthCheck);
 app.all('/api/health', sendHealthCheck);
+app.get('/favicon.ico', (req, res) => res.status(204).end());
 
 // Unified Database Connection Middleware for all API data routes
 // Guarantees Mongoose connection is verified active before any controller/route handler runs
@@ -126,6 +128,10 @@ const ensureDatabaseConnected = async (req, res, next) => {
   });
 };
 
+// Chatbot Knowledge Base & User Question Logging routes (operates directly on JSON files)
+app.use('/api/chatbot', chatbotRoutes);
+app.use('/chatbot', chatbotRoutes);
+
 // Protect all API data routes with the database connection middleware
 app.use('/api', ensureDatabaseConnected);
 
@@ -153,7 +159,7 @@ const PORT = process.env.PORT || 5000;
 
 let server;
 if (!process.env.VERCEL) {
-  server = app.listen(PORT, () => {
+  server = app.listen(PORT, '0.0.0.0', () => {
     console.log(`🚀 [XentroX] Backend server listening on port ${PORT}`);
     console.log(`🌐 [XentroX] Environment: ${process.env.NODE_ENV || 'development'}`);
     console.log(`📡 [XentroX] Initiating MongoDB Atlas connection in background...`);

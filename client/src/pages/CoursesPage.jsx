@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import CourseCategories from "../Component/CourseCategories";
-import { BookOpen, Sparkles, Code2, Users, CheckCircle2, Award } from "lucide-react";
+import KickstartAcademyBanner from "../Component/KickstartAcademyBanner";
 
 export default function CoursesPage({ onOpenEnroll, onSelectCourse }) {
   const [searchParams] = useSearchParams();
@@ -15,70 +15,57 @@ export default function CoursesPage({ onOpenEnroll, onSelectCourse }) {
   return (
     <div className="pt-20 bg-white">
 
-      {/* Page Banner with visual training context */}
-      <section className="relative bg-[#033B32] py-14 sm:py-20 overflow-hidden">
-        {/* Soft background glow & imagery */}
-        <div className="absolute inset-0 opacity-15 pointer-events-none">
+      {/* Page Banner: Industry-Oriented Tech & Marketing Courses */}
+      <section className="relative overflow-hidden bg-[#022B25] text-white min-h-[380px] xs:min-h-[400px] sm:min-h-[420px] lg:min-h-[50vh] flex items-center scroll-reveal">
+        {/* Full-bleed Seamless Background Image containing students artwork on left and clean gradient on right */}
+        <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none select-none">
           <img
-            src="https://images.unsplash.com/photo-1531482615713-2afd69097998?w=1600&auto=format&fit=crop&q=80"
-            alt="Students collaborating in practical tech training"
-            className="w-full h-full object-cover"
+            src="/courses-hero-clean.png"
+            alt="Industry-Oriented Tech & Marketing Courses"
+            className="w-full h-full object-cover object-[18%_center] sm:object-left lg:object-center select-none"
+            fetchPriority="high"
+          />
+
+          {/* Smooth gradient overlay: keeps the 3D students artwork visible while giving crisp contrast for text */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-t from-[#022B25] via-[#022B25]/80 to-[#022B25]/35 sm:bg-gradient-to-r sm:from-[#022B25]/85 sm:via-[#022B25]/50 sm:to-transparent lg:hidden pointer-events-none"
           />
         </div>
-        <div className="absolute inset-0 bg-gradient-to-r from-[#033B32] via-[#033B32]/95 to-[#064E3B]/90 pointer-events-none" />
 
-        <div className="max-w-7xl w-full mx-auto px-5 sm:px-8 lg:px-12 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-8">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-lime-500/15 border border-lime-500/30 text-lime-400 text-xs font-bold uppercase tracking-wider mb-4">
-                <Sparkles className="w-3.5 h-3.5" />
-                50+ Industry-Curated Programs
-              </div>
-              <h1 className="text-3xl sm:text-5xl font-black font-heading tracking-tight text-white leading-tight mb-4">
+        <div className="max-w-[1440px] w-full mx-auto px-4 xs:px-5 sm:px-8 lg:px-12 xl:px-16 py-10 xs:py-12 sm:py-10 lg:py-12 relative z-10 flex items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center w-full">
+
+            {/* Left Column Spacer on desktop to showcase students collaboration artwork with 100% perfection */}
+            <div className="hidden lg:block lg:col-span-5 xl:col-span-5" aria-hidden="true" />
+
+            {/* Right Column: Content Block */}
+            <div data-anim="fade-left" data-delay="200" className="lg:col-span-7 xl:col-span-7 lg:pl-6 xl:pl-8">
+              {/* Headline */}
+              <h1 className="text-2xl xs:text-3xl sm:text-4xl lg:text-[38px] xl:text-[42px] font-extrabold font-heading tracking-tight text-white leading-[1.16] mb-3 drop-shadow-md">
                 Industry-Oriented <br className="hidden sm:inline" />
                 <span className="text-white">Tech &amp; Marketing </span>
-                <span className="text-lime-400">Courses</span>
+                <span className="text-[#84CC16]">Courses</span>
               </h1>
-              <p className="text-slate-200 text-base sm:text-lg leading-relaxed max-w-2xl font-normal">
-                Learn from professionals. Work on real projects. Build your future.
-              </p>
 
-              <div className="flex flex-wrap gap-4 sm:gap-6 mt-6 pt-6 border-t border-white/10">
-                {[
-                  { label: 'Practical Training', icon: Code2 },
-                  { label: 'Live Projects & Case Studies', icon: CheckCircle2 },
-                  { label: 'Guidance from Industry Experts', icon: Users },
-                  { label: 'Certification Support', icon: Award },
-                ].map(item => {
-                  const Icon = item.icon;
-                  return (
-                    <div key={item.label} className="flex items-center gap-2 text-xs font-bold text-lime-300">
-                      <Icon className="w-4 h-4 text-lime-400" />
-                      <span>{item.label}</span>
-                    </div>
-                  );
-                })}
+              {/* Thin Divider Line */}
+              <div className="w-full h-px bg-white/20 mb-3.5 sm:mb-5" />
+
+              {/* Feature Badges */}
+              <div className="flex flex-wrap items-center gap-x-3 xs:gap-x-4 sm:gap-x-7 gap-y-2 text-xs sm:text-[13px] font-bold text-lime-400">
+                <div>
+                  <span>Practical Training</span>
+                </div>
+                <div>
+                  <span>Live Projects &amp; Case Studies</span>
+                </div>
+                <div>
+                  <span>Guidance from Industry Experts</span>
+                </div>
               </div>
+
             </div>
 
-            {/* Quick highlight box */}
-            <div className="lg:col-span-4 hidden lg:block">
-              <div className="p-6 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 text-white">
-                <span className="text-[11px] font-mono uppercase text-lime-400 font-bold block mb-1">
-                  XentroX Studio Advantage
-                </span>
-                <h3 className="text-lg font-bold font-heading mb-2">Real Job Readiness</h3>
-                <p className="text-xs text-slate-300 leading-relaxed mb-4">
-                  Graduates build 3+ production systems on GitHub, pass rigorous mock interview cycles, and receive direct referrals to our 100+ hiring partner network.
-                </p>
-                <button
-                  onClick={() => onOpenEnroll ? onOpenEnroll() : null}
-                  className="w-full py-2.5 px-4 bg-lime-400 hover:bg-lime-300 text-[#022620] font-extrabold text-xs rounded-xl transition-colors cursor-pointer text-center"
-                >
-                  Schedule Free Counseling
-                </button>
-              </div>
-            </div>
           </div>
         </div>
       </section>
@@ -90,6 +77,9 @@ export default function CoursesPage({ onOpenEnroll, onSelectCourse }) {
         onOpenEnroll={onOpenEnroll}
         onSelectCourse={onSelectCourse}
       />
+
+      {/* XentroX Academy - Kick Start Your Career */}
+      <KickstartAcademyBanner onOpenEnroll={onOpenEnroll} />
 
     </div>
   );
