@@ -97,7 +97,7 @@ export default function Footer({ onOpenEnroll }) {
                 <MapPin className="w-3.5 h-3.5 text-lime-600" />
                 <span>Marthandam Studio</span>
               </div>
-              <p className="text-[11px] text-slate-500">Kanyakumari District, Tamil Nadu, India</p>
+              <p className="text-[11px] text-slate-500">Mamootukadai, Marthandam, Tamil Nadu, India</p>
             </div>
             <div className="p-3.5 rounded-xl bg-white border border-[#E2EBE5] space-y-1.5">
               <div className="flex items-center gap-1.5 font-bold text-slate-900">

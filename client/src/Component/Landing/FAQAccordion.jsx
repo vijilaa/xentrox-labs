@@ -52,7 +52,7 @@ export const faqItemsData = [
     id: 'faq-8',
     question: 'Where are the training studios located?',
     answer:
-      'We have two strategic physical innovation hubs: Marthandam Studio & Training Lab (Kanyakumari District, Tamil Nadu 629165) and Trivandrum Tech Hub & Studio (Kazhakkoottam / Technopark corridor, Trivandrum, Kerala 695581). Both offline classroom and live online interactive modes are available.'
+      'We have two strategic physical innovation hubs: Marthandam Studio & Training Lab (Mamootukadai, Marthandam, Tamil Nadu) and Trivandrum Tech Hub & Studio (Kazhakkoottam / Technopark corridor, Trivandrum, Kerala 695581). Both offline classroom and live online interactive modes are available.'
   }
 ];
 

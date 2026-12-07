@@ -347,9 +347,6 @@ export default function EnrollmentModal({ isOpen, onClose, initialCourse = '' })
                 )}
               </button>
 
-              <p className="text-[10.5px] text-center text-slate-400 pt-0.5">
-                🔒 Strictly confidential • Free career counseling session
-              </p>
             </form>
           </div>
         )}

@@ -11,6 +11,7 @@ export default function Navbar({ onOpenEnroll, onSelectCourse }) {
   const [showDrop, setShowDrop] = useState(false);
   const [isEnrolling, setIsEnrolling] = useState(false);
   const searchRef = useRef(null);
+  const mobileDrawerRef = useRef(null);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -61,13 +62,58 @@ export default function Navbar({ onOpenEnroll, onSelectCourse }) {
 
   // Lock body scroll when mobile drawer is open to prevent overlapping scroll bugs
   useEffect(() => {
-    if (mobileOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
+    if (!mobileOpen) return undefined;
+
+    const scrollY = window.scrollY || window.pageYOffset || 0;
+    const body = document.body;
+    const html = document.documentElement;
+    const previousBodyStyles = {
+      position: body.style.position,
+      top: body.style.top,
+      left: body.style.left,
+      right: body.style.right,
+      width: body.style.width,
+      overflow: body.style.overflow,
+    };
+    const previousHtmlOverflow = html.style.overflow;
+
+    body.style.position = 'fixed';
+    body.style.top = `-${scrollY}px`;
+    body.style.left = '0';
+    body.style.right = '0';
+    body.style.width = '100%';
+    body.style.overflow = 'hidden';
+    html.style.overflow = 'hidden';
+
+    if (window.lenis) window.lenis.stop();
+
+    const preventBackgroundScroll = (event) => {
+      if (!mobileDrawerRef.current?.contains(event.target)) {
+        event.preventDefault();
+      }
+    };
+
+    document.addEventListener('touchmove', preventBackgroundScroll, { passive: false });
+    document.addEventListener('wheel', preventBackgroundScroll, { passive: false });
+
     return () => {
-      document.body.style.overflow = '';
+      document.removeEventListener('touchmove', preventBackgroundScroll);
+      document.removeEventListener('wheel', preventBackgroundScroll);
+
+      body.style.position = previousBodyStyles.position;
+      body.style.top = previousBodyStyles.top;
+      body.style.left = previousBodyStyles.left;
+      body.style.right = previousBodyStyles.right;
+      body.style.width = previousBodyStyles.width;
+      body.style.overflow = previousBodyStyles.overflow;
+      html.style.overflow = previousHtmlOverflow;
+
+      if (window.lenis) {
+        window.lenis.start();
+        window.lenis.scrollTo(scrollY, { immediate: true });
+      } else {
+        window.scrollTo(0, scrollY);
+      }
     };
   }, [mobileOpen]);
 
@@ -288,7 +334,7 @@ export default function Navbar({ onOpenEnroll, onSelectCourse }) {
 
         {/* Mobile Full-Width Drawer with Solid 100% Opaque Background */}
         {mobileOpen && (
-          <div className="lg:hidden absolute top-full left-0 right-0 z-50 bg-white border-b border-[#E2EBE5] px-4 sm:px-5 py-4 sm:py-5 shadow-2xl max-h-[calc(100dvh-60px)] overflow-y-auto animate-drawer overscroll-contain">
+          <div ref={mobileDrawerRef} className="lg:hidden absolute top-full left-0 right-0 z-50 bg-white border-b border-[#E2EBE5] px-4 sm:px-5 py-4 sm:py-5 shadow-2xl max-h-[calc(100dvh-60px)] overflow-y-auto animate-drawer overscroll-contain">
             <form onSubmit={handleSearchSubmit} className="mb-4">
               <div className="relative">
                 <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />

@@ -13,7 +13,7 @@ export const headerInfo = {
   parentFoundingDate: "July 3, 2026",
   parentServices: ["SOFTWARE DEVELOPMENT", "DIGITAL MARKETING", "TECH TRAINING", "SOLUTIONS"],
   locations: [
-    { city: "Marthandam", state: "Tamil Nadu", country: "India", type: "Studio & Training Lab", address: "XentroX Solutions, Marthandam, Kanyakumari District, Tamil Nadu 629165" },
+    { city: "Marthandam", state: "Tamil Nadu", country: "India", type: "Studio & Training Lab", address: "XentroX Solutions, Mamootukadai, Marthandam, Tamil Nadu" },
     { city: "Trivandrum", state: "Kerala", country: "India", type: "Tech Hub & Development Studio", address: "XentroX Solutions, Kazhakkoottam / Technopark corridor, Trivandrum, Kerala 695581" }
   ]
 };
